@@ -111,33 +111,29 @@
   }
   .toast.show{ opacity:1; }
 
-  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
-  @keyframes adGlow { 0%,100%{ box-shadow:0 4px 14px rgba(200,30,14,.18);} 50%{ box-shadow:0 6px 22px rgba(200,30,14,.34);} }
-  @keyframes numPop { 0%{ transform:scale(1);} 40%{ transform:scale(1.06);} 100%{ transform:scale(1);} }
+  @keyframes adGlow { 0%,100%{ box-shadow:0 4px 14px rgba(200,30,14,.18);} 50%{ box-shadow:0 6px 24px rgba(200,30,14,.38);} }
+  @keyframes numPop { 0%{ transform:scale(1);} 40%{ transform:scale(1.07);} 100%{ transform:scale(1);} }
+  @keyframes sheen { 0%{ transform:translateX(-120%);} 100%{ transform:translateX(220%);} }
 
-  header{ animation:fadeUp .4s ease both; }
-  .wrap > .m-item, .wrap > .panel{ animation:fadeUp .45s ease both; }
-  .wrap > .m-item:nth-of-type(1){ animation-delay:.05s; }
-  .wrap > .m-item:nth-of-type(2){ animation-delay:.10s; }
-  .wrap > .m-item:nth-of-type(3){ animation-delay:.15s; }
-  .wrap > .m-item:nth-of-type(4){ animation-delay:.20s; }
-  .wrap > .m-item:nth-of-type(5){ animation-delay:.25s; }
-  .wrap > .m-item:nth-of-type(6){ animation-delay:.30s; }
-  .wrap > .m-item:nth-of-type(7){ animation-delay:.35s; }
-  .wrap > .panel:nth-of-type(1){ animation-delay:.12s; }
-  .wrap > .panel:nth-of-type(2){ animation-delay:.20s; }
-  .wrap > .panel:nth-of-type(3){ animation-delay:.28s; }
-  .wrap > .panel:nth-of-type(4){ animation-delay:.36s; }
+  .enter-pre{ opacity:0; transform:translateY(16px); }
+  .enter-pre.in{ opacity:1; transform:translateY(0); transition:opacity .45s ease, transform .45s ease; }
 
   input, select, button{ transition:border-color .15s, box-shadow .15s, transform .12s, background .15s; }
   .field input:focus, .m-row input:focus, .m-price-wrap input.price:focus{ box-shadow:0 0 0 3px rgba(31,94,255,.12); }
   .btn-copy:active{ transform:scale(.97); }
   .btn-clear:active{ transform:scale(.97); }
+  .job-row .v.pop, .price-result .amt.pop{ display:inline-block; animation:numPop .25s ease; }
 
   .ad{
-    margin-top:18px; border-radius:16px; overflow:hidden;
+    position:relative; overflow:hidden;
+    margin-top:18px; border-radius:16px;
     background:linear-gradient(135deg,#e8331f,#c81e0e);
     color:#ffe259; padding:16px 15px; animation:adGlow 3.2s ease-in-out infinite;
+  }
+  .ad::after{
+    content:""; position:absolute; top:0; bottom:0; width:40%;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.18),transparent);
+    animation:sheen 4.5s ease-in-out infinite;
   }
   .ad-title{ font-size:21px; font-weight:900; letter-spacing:2px; color:#ffea00; text-shadow:0 1px 2px rgba(0,0,0,.28); }
   .ad-desc{ margin-top:10px; font-size:12.5px; line-height:1.75; color:#fff; }
@@ -146,8 +142,22 @@
   .sign{ text-align:center; font-size:11.5px; color:var(--sub); margin-top:14px; line-height:1.7; }
   .sign .author{ font-weight:700; color:var(--txt); }
 
+  .wechat{
+    margin-top:14px; background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:14px; display:flex; gap:14px; align-items:center;
+    box-shadow:0 2px 12px rgba(31,94,255,.07);
+  }
+  .wechat-img{ flex:0 0 132px; }
+  .wechat-img img{ width:132px; height:auto; border-radius:12px; display:block; border:1px solid var(--line); }
+  .wechat-txt{ flex:1; min-width:0; }
+  .wechat-txt .w-title{ font-size:15.5px; font-weight:800; color:var(--txt); }
+  .wechat-txt .w-desc{ margin-top:6px; font-size:12.5px; line-height:1.7; color:var(--sub); }
+  .wechat-txt .w-tel{ margin-top:10px; font-size:14px; font-weight:700; line-height:1.7; }
+  .wechat-txt .w-tel a{ color:var(--blue); text-decoration:none; white-space:nowrap; }
+
   @media (prefers-reduced-motion: reduce){
     *{ animation:none !important; transition:none !important; }
+    .enter-pre{ opacity:1 !important; transform:none !important; }
   }
 </style>
 </head>
@@ -350,6 +360,17 @@
     <div class="ad-hotline">24 小时热线，随叫随到：<a href="tel:13970761462">13970761462 刘</a> · <a href="tel:15107077996">15107077996 黄</a></div>
   </div>
 
+  <div class="wechat">
+    <div class="wechat-img">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/BTdGbJxArofJozxPcJWcYYKsnGg" alt="黄大锤无人机吊运 微信二维码">
+    </div>
+    <div class="wechat-txt">
+      <div class="w-title">扫码加微信 · 快速报价</div>
+      <div class="w-desc">山区吊运、应急物资、公益救援，24 小时随叫随到，发位置和货物即可预估。</div>
+      <div class="w-tel"><a href="tel:15107077996">15107077996 黄</a> · <a href="tel:13970761462">13970761462 刘</a></div>
+    </div>
+  </div>
+
   <footer class="sign">
     <div><span class="author">作者：黄大锤无人机吊运</span> · 无人机吊运服务</div>
     <div>默认单价（可在各行直接修改）：红砖 2.25 · 青砖 2.6 · 水泥 50 · 沙 1600 · 砂浆 2000 · 石灰膏 20 · 水 220（kg/单位）<br>实际吊运请留足安全余量，严禁超载飞行</div>
@@ -369,8 +390,14 @@ const MATERIALS = [
   { id:"shui",       name:"水",     unit:"桶", price:220   },
 ];
 
+const SAVE_KEY = "drone-calc-v1";
+const DEFAULTS = { inpLoad:80, inpBatt:9.5, kLoad:0.85, kEmpty:0.95, inpLoadTime:12 };
+const JOB_IDS = ["inpH","inpD","inpLoad","inpBatt","kLoad","kEmpty","inpLoadTime"];
+
 const inputs = Array.from(document.querySelectorAll("input[data-id]"));
 const priceInputs = Array.from(document.querySelectorAll("input[data-price]"));
+const capSelect = document.getElementById("capSelect");
+const inpPrice = document.getElementById("inpPrice");
 
 function fmt(n){ return n.toLocaleString("zh-CN",{maximumFractionDigits:2}); }
 function fmtTon(n){ return (n/1000).toFixed(3); }
@@ -395,6 +422,44 @@ const BETA = 0.25;
 
 function num(id){ const v = parseFloat(document.getElementById(id).value); return isNaN(v)||v<0 ? 0 : v; }
 
+function saveState(){
+  try{
+    const state = { qty:{}, price:{}, job:{}, cap:capSelect.value, tonPrice:inpPrice.value };
+    inputs.forEach(i=>state.qty[i.dataset.id]=i.value);
+    priceInputs.forEach(i=>state.price[i.dataset.price]=i.value);
+    JOB_IDS.forEach(id=>state.job[id]=document.getElementById(id).value);
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  }catch(e){}
+}
+
+function loadState(){
+  let state = null;
+  try{ state = JSON.parse(localStorage.getItem(SAVE_KEY)); }catch(e){}
+  if(!state) return;
+  if(state.qty) inputs.forEach(i=>{ if(state.qty[i.dataset.id]!=null) i.value=state.qty[i.dataset.id]; });
+  if(state.price) priceInputs.forEach(i=>{ if(state.price[i.dataset.price]!=null) i.value=state.price[i.dataset.price]; });
+  if(state.job) JOB_IDS.forEach(id=>{ const v=state.job[id]; if(v!=null) document.getElementById(id).value=v; });
+  if(state.cap!=null) capSelect.value=state.cap;
+  if(state.tonPrice!=null) inpPrice.value=state.tonPrice;
+}
+
+let suppressSave = false;
+
+function resetDefaults(){
+  inputs.forEach(i=>i.value="");
+  priceInputs.forEach(i=>{ const m=MATERIALS.find(x=>x.id===i.dataset.price); if(m) i.value=m.price; });
+  document.getElementById("inpH").value="";
+  document.getElementById("inpD").value="";
+  Object.keys(DEFAULTS).forEach(id=>document.getElementById(id).value=DEFAULTS[id]);
+  capSelect.value="0";
+  inpPrice.value="";
+}
+
+function pop(el){
+  if(!el) return;
+  el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+}
+
 function calcJob(total){
   const H = num("inpH"), D = num("inpD");
   const load = num("inpLoad"), battMin = num("inpBatt");
@@ -402,7 +467,7 @@ function calcJob(total){
   const kE = Math.min(1, Math.max(0.1, num("kEmpty")||0.95));
   const loadTime = num("inpLoadTime");
 
-  const capSel = parseFloat(document.getElementById("capSelect").value) || 0;
+  const capSel = parseFloat(capSelect.value) || 0;
   const capKg = capSel > 0 ? capSel : 100;
   const r = Math.min(1.2, capKg > 0 ? load/capKg : 0.8);
   const kLx = kL * (1 - BETA*r);
@@ -429,6 +494,10 @@ function calcJob(total){
   document.getElementById("outDuration").textContent = out.durationMin>0 ? fmtSec(out.durationMin*60) : "—";
   document.getElementById("outDurationHour").textContent = out.durationMin>0 ? fmtHour(out.durationMin) : "—";
   document.getElementById("outPerHour").textContent = out.perHour>0 ? out.perHour + " 趟" : "—";
+
+  pop(document.getElementById("outTotalTrip"));
+  pop(document.getElementById("outBatt"));
+  pop(document.getElementById("outDurationHour"));
 
   return out;
 }
@@ -457,36 +526,40 @@ function calc(){
   const pricePerTon = num("inpPrice");
   const tonTotal = total / 1000;
   const amount = pricePerTon > 0 ? tonTotal * pricePerTon : 0;
-  document.getElementById("outAmount").textContent = (pricePerTon > 0 && total > 0) ? fmt(amount) : "—";
+  const amtEl = document.getElementById("outAmount");
+  amtEl.textContent = (pricePerTon > 0 && total > 0) ? fmt(amount) : "—";
+  pop(amtEl);
 
   const job = calcJob(total);
 
-  const cap = parseFloat(document.getElementById("capSelect").value);
+  const cap = parseFloat(capSelect.value);
   const info = document.getElementById("capInfo");
   if(!cap || total <= 0){
     info.textContent = total <= 0 ? "请先输入材料数量。" : "请选择额定载重后自动判断。";
-    return { total, rows, job, pricePerTon, amount };
-  }
-  if(total <= cap){
+  }else if(total <= cap){
     info.innerHTML = `本次总重 <span class="ok">${fmt(total)} kg</span>，未超过额定载重 ${cap} kg，理论 1 架次可完成（请留安全余量）。`;
   }else{
     const trips = Math.ceil(total / cap);
     info.innerHTML = `本次总重 <span class="warn">${fmt(total)} kg</span>，超过额定载重 ${cap} kg，需分 <span class="warn">${trips} 架次</span> 吊运，单架次不得超载。`;
   }
+
+  if(!suppressSave) saveState();
   return { total, rows, job, pricePerTon, amount };
 }
 
 inputs.forEach(inp=>inp.addEventListener("input", calc));
 priceInputs.forEach(inp=>inp.addEventListener("input", calc));
-document.getElementById("capSelect").addEventListener("change", calc);
-["inpH","inpD","inpLoad","inpBatt","kLoad","kEmpty","inpLoadTime","inpPrice"].forEach(id=>{
-  document.getElementById(id).addEventListener("input", calc);
-});
+capSelect.addEventListener("change", calc);
+JOB_IDS.forEach(id=>{ document.getElementById(id).addEventListener("input", calc); });
+inpPrice.addEventListener("input", calc);
 
 document.getElementById("clearBtn").addEventListener("click", ()=>{
-  inputs.forEach(i=>i.value="");
+  resetDefaults();
+  suppressSave = true;
+  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
   calc();
-  showToast("已清空");
+  suppressSave = false;
+  showToast("已清空，输入未再保存");
 });
 
 document.getElementById("copyBtn").addEventListener("click", ()=>{
@@ -494,7 +567,7 @@ document.getElementById("copyBtn").addEventListener("click", ()=>{
   const { total, rows, job, pricePerTon, amount } = res;
   if(total <= 0){ showToast("暂无数据可复制"); return; }
   let lines = rows.map(r=>`${r.m.name} ${r.q}${r.m.unit}（${r.price} kg/${r.m.unit}）：${fmt(r.kg)} kg（${fmtTon(r.kg)} 吨）`);
-  const cap = parseFloat(document.getElementById("capSelect").value);
+  const cap = parseFloat(capSelect.value);
   let capLine = "";
   if(cap > 0){
     const trips = total <= cap ? 1 : Math.ceil(total/cap);
@@ -541,6 +614,18 @@ function showToast(msg){
   toastTimer = setTimeout(()=>t.classList.remove("show"), 1600);
 }
 
+(function initEnter(){
+  const targets = document.querySelectorAll(".wrap > .m-item, .wrap > .panel");
+  if(!("IntersectionObserver" in window)){ return; }
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, { threshold:.1 });
+  targets.forEach(el=>{ el.classList.add("enter-pre"); io.observe(el); });
+})();
+
+loadState();
 calc();
 </script>
 </body>
