@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>无人机吊运 · 材料重量预估</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --blue:#1f5eff; --blue-d:#1644b8; --bg:#f2f5fa; --card:#ffffff;
+    --line:#e6ecf5; --txt:#1c2733; --sub:#7a8aa0; --ok:#12a150; --warn:#e8542f;
+  }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--txt); padding-bottom:120px;
+  }
+  header{
+    background:linear-gradient(135deg,var(--blue),var(--blue-d));
+    color:#fff; padding:22px 18px 26px; border-radius:0 0 22px 22px;
+  }
+  header h1{ font-size:19px; font-weight:700; letter-spacing:.5px; }
+  header p{ margin-top:6px; font-size:12.5px; opacity:.85; }
+  .brand{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  .brand-name{ font-size:16px; font-weight:800; letter-spacing:1px; }
+  .brand-tel{
+    color:#fff; text-decoration:none; font-size:14px; font-weight:700;
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35);
+    padding:6px 12px; border-radius:20px; white-space:nowrap;
+  }
+  .wrap{ max-width:640px; margin:0 auto; padding:16px 14px 0; }
+
+  .m-item{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:14px 14px; margin-bottom:12px; box-shadow:0 2px 10px rgba(31,94,255,.05);
+  }
+  .m-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; }
+  .m-name{ font-size:15.5px; font-weight:600; }
+  .m-price-wrap{ display:flex; align-items:center; gap:5px; }
+  .m-price-wrap input.price{
+    width:74px; height:32px; border:1.5px solid var(--line); border-radius:9px;
+    padding:0 8px; font-size:13.5px; font-weight:600; color:var(--txt);
+    background:#f8fafd; outline:none; text-align:right;
+  }
+  .m-price-wrap input.price:focus{ border-color:var(--blue); background:#fff; }
+  .m-price-unit{ font-size:11.5px; color:var(--sub); white-space:nowrap; }
+  .m-row{ display:flex; align-items:center; gap:12px; }
+  .m-row input[type=number]{
+    flex:1; min-width:0; height:44px; border:1.5px solid var(--line); border-radius:12px;
+    padding:0 12px; font-size:17px; font-weight:600; color:var(--txt); background:#f8fafd; outline:none;
+  }
+  .m-row input:focus{ border-color:var(--blue); background:#fff; }
+  .m-sub{ width:118px; text-align:right; }
+  .m-sub .kg{ font-size:16px; font-weight:700; color:var(--blue); }
+  .m-sub .ton{ font-size:12px; color:var(--sub); margin-top:2px; }
+
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:16px 16px 14px; margin-top:6px; box-shadow:0 2px 12px rgba(31,94,255,.07);
+  }
+  .panel .label{ font-size:13px; color:var(--sub); margin-bottom:8px; }
+  .total-row{ display:flex; justify-content:space-between; align-items:flex-end; }
+  .total-kg .num{ font-size:30px; font-weight:800; color:var(--txt); }
+  .total-kg .unit{ font-size:13px; color:var(--sub); margin-left:4px; }
+  .total-ton{ text-align:right; }
+  .total-ton .num{ font-size:22px; font-weight:800; color:var(--blue); }
+  .total-ton .unit{ font-size:12px; color:var(--sub); margin-left:3px; }
+
+  .cap{ margin-top:14px; padding-top:14px; border-top:1px dashed var(--line); }
+  .cap select{
+    width:100%; height:42px; border:1.5px solid var(--line); border-radius:12px;
+    padding:0 12px; font-size:15px; background:#f8fafd; color:var(--txt); outline:none;
+  }
+  .cap-info{ margin-top:10px; font-size:13.5px; line-height:1.7; }
+  .cap-info .ok{ color:var(--ok); font-weight:700; }
+  .cap-info .warn{ color:var(--warn); font-weight:700; }
+
+  .job{ margin-top:6px; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .field label{ display:block; font-size:12.5px; color:var(--sub); margin-bottom:6px; }
+  .field input{
+    width:100%; height:42px; border:1.5px solid var(--line); border-radius:12px;
+    padding:0 12px; font-size:15px; font-weight:600; background:#f8fafd; outline:none;
+  }
+  .field input:focus{ border-color:var(--blue); background:#fff; }
+  .job-out{ margin-top:14px; padding-top:14px; border-top:1px dashed var(--line); }
+  .job-row{ display:flex; justify-content:space-between; align-items:center; padding:7px 0; font-size:14px; }
+  .job-row .k{ color:var(--sub); }
+  .job-row .v{ font-weight:700; color:var(--txt); }
+  .job-row .v.big{ font-size:17px; color:var(--blue); }
+  .job-note{ font-size:11.5px; color:var(--sub); margin-top:8px; line-height:1.6; }
+
+  .btns{ display:flex; gap:10px; margin-top:16px; }
+  .btns button{
+    flex:1; height:48px; border:none; border-radius:14px; font-size:15.5px; font-weight:600; cursor:pointer;
+  }
+  .btn-copy{ background:var(--blue); color:#fff; }
+  .btn-clear{ background:#eef2f8; color:var(--sub); }
+
+  footer{ text-align:center; font-size:11.5px; color:var(--sub); margin-top:18px; line-height:1.7; }
+  .toast{
+    position:fixed; left:50%; bottom:140px; transform:translateX(-50%);
+    background:rgba(28,39,51,.92); color:#fff; padding:10px 18px; border-radius:12px;
+    font-size:14px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:99;
+  }
+  .toast.show{ opacity:1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="brand-name">黄大锤无人机吊运</span>
+    <a class="brand-tel" href="tel:15107077996">📞 15107077996</a>
+  </div>
+  <h1>无人机吊运 · 材料重量预估</h1>
+  <p>输入数量自动核算重量与吨位，对照载重判断架次</p>
+</header>
+
+<div class="wrap">
+  <div id="list"></div>
+
+  <div class="panel">
+    <div class="label">合计重量</div>
+    <div class="total-row">
+      <div class="total-kg"><span class="num" id="totalKg">0</span><span class="unit">kg</span></div>
+      <div class="total-ton"><span class="num" id="totalTon">0.000</span><span class="unit">吨</span></div>
+    </div>
+
+    <div class="cap">
+      <div class="label" style="margin-bottom:8px">本机额定载重（用于估算架次 / 超载提醒）</div>
+      <select id="capSelect">
+        <option value="0">不选用载重对照</option>
+        <option value="60">60 kg / 架次</option>
+        <option value="70">70 kg / 架次</option>
+        <option value="80">80 kg / 架次</option>
+        <option value="100">100 kg / 架次</option>
+        <option value="150">150 kg / 架次</option>
+        <option value="200">200 kg / 架次</option>
+        <option value="300">300 kg / 架次</option>
+        <option value="500">500 kg / 架次</option>
+        <option value="1000">1000 kg / 架次</option>
+      </select>
+      <div class="cap-info" id="capInfo">请选择额定载重后自动判断。</div>
+    </div>
+  </div>
+
+  <div class="panel job">
+    <div class="label">作业时间 · 电池趟数预估</div>
+    <div class="grid">
+      <div class="field">
+        <label>单程高度（米）</label>
+        <input type="number" id="inpH" inputmode="decimal" min="0" step="any" placeholder="如 50">
+      </div>
+      <div class="field">
+        <label>单程水平距离（米）</label>
+        <input type="number" id="inpD" inputmode="decimal" min="0" step="any" placeholder="如 300">
+      </div>
+      <div class="field">
+        <label>单趟载重（kg，平均实载）</label>
+        <input type="number" id="inpLoad" inputmode="decimal" min="0" step="any" value="80">
+      </div>
+      <div class="field">
+        <label>单块电池纯续航（分钟）</label>
+        <input type="number" id="inpBatt" inputmode="decimal" min="0" step="any" value="9.5">
+      </div>
+      <div class="field">
+        <label>满载速度系数（0~1，非满速）</label>
+        <input type="number" id="kLoad" inputmode="decimal" min="0.1" max="1" step="0.05" value="0.85">
+      </div>
+      <div class="field">
+        <label>空载速度系数（0~1，非满速）</label>
+        <input type="number" id="kEmpty" inputmode="decimal" min="0.1" max="1" step="0.05" value="0.95">
+      </div>
+      <div class="field">
+        <label>单趟装卸时间（秒）</label>
+        <input type="number" id="inpLoadTime" inputmode="decimal" min="0" step="any" value="12">
+      </div>
+    </div>
+
+    <div class="job-out">
+      <div class="job-row"><span class="k">单趟飞行时间</span><span class="v big" id="outTrip">—</span></div>
+      <div class="job-row"><span class="k">单块电池可飞趟数</span><span class="v" id="outPerBatt">—</span></div>
+      <div class="job-row"><span class="k">本批材料需飞趟数</span><span class="v" id="outTotalTrip">—</span></div>
+      <div class="job-row"><span class="k">需电池块数（含换电周转）</span><span class="v" id="outBatt">—</span></div>
+      <div class="job-row"><span class="k">预计总作业时长</span><span class="v" id="outDuration">—</span></div>
+      <div class="job-row"><span class="k">每小时可飞趟数</span><span class="v" id="outPerHour">—</span></div>
+    </div>
+    <div class="job-note">高度、距离按单程填写；垂直上限 3.5 m/s、水平上限 13.8 m/s，按速度系数折减不满速，载重越高满载段越慢。实测一块电池约 8:56~10:18（默认 9.5 分钟）；近距重载、反复拔高、大风低温会更费电。一块电池含换电周期约 10 分钟，一小时按 6 块估算。本结果为工程预估，报价请预留安全余量，不要按满打满算承诺客户。</div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="btns">
+      <button class="btn-copy" id="copyBtn">复制结果</button>
+      <button class="btn-clear" id="clearBtn">清空全部</button>
+    </div>
+  </div>
+
+  <footer>默认单价（可在各行直接修改）：红砖 2.25kg/块 · 青砖 2.6kg/块 · 水泥 50kg/包<br>沙 1600kg/方 · 砂浆 2000kg/方 · 石灰膏 20kg/包 · 水 220kg/桶<br>实际吊运请留足安全余量，严禁超载飞行</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const MATERIALS = [
+  { id:"hongzhuan",  name:"红砖",   unit:"块", price:2.25  },
+  { id:"qingzhuan",  name:"青砖",   unit:"块", price:2.6   },
+  { id:"shuini",     name:"水泥",   unit:"包", price:50    },
+  { id:"sha",        name:"沙",     unit:"方", price:1600  },
+  { id:"shajiang",   name:"砂浆",   unit:"方", price:2000  },
+  { id:"shihuigao",  name:"石灰膏", unit:"包", price:20    },
+  { id:"shui",       name:"水",     unit:"桶", price:220   },
+];
+
+const listEl = document.getElementById("list");
+
+MATERIALS.forEach(m=>{
+  const item = document.createElement("div");
+  item.className = "m-item";
+  item.innerHTML = `
+    <div class="m-top">
+      <div class="m-name">${m.name}</div>
+      <div class="m-price-wrap">
+        <input type="number" class="price" data-price="${m.id}" value="${m.price}" inputmode="decimal" min="0" step="any" title="单件重量（kg），可按实际修改">
+        <span class="m-price-unit">kg/${m.unit}</span>
+      </div>
+    </div>
+    <div class="m-row">
+      <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（${m.unit}）" data-id="${m.id}">
+      <div class="m-sub">
+        <div class="kg" data-kg>0 kg</div>
+        <div class="ton" data-ton>0.000 吨</div>
+      </div>
+    </div>`;
+  listEl.appendChild(item);
+});
+
+const inputs = Array.from(document.querySelectorAll("input[data-id]"));
+const priceInputs = Array.from(document.querySelectorAll("input[data-price]"));
+
+function fmt(n){ return n.toLocaleString("zh-CN",{maximumFractionDigits:2}); }
+function fmtTon(n){ return (n/1000).toFixed(3); }
+function fmtSec(s){
+  if(!isFinite(s) || s < 0) return "—";
+  const m = Math.floor(s/60), sec = Math.round(s%60);
+  return `${m}分${sec}秒`;
+}
+
+const V_V_MAX = 3.5;
+const V_H_MAX = 13.8;
+const BATT_PERIOD_MIN = 10;
+const BATT_PER_HOUR = 6;
+const W_V = 1.15;
+const BETA = 0.25;
+
+function num(id){ const v = parseFloat(document.getElementById(id).value); return isNaN(v)||v<0 ? 0 : v; }
+
+function calcJob(total){
+  const H = num("inpH"), D = num("inpD");
+  const load = num("inpLoad"), battMin = num("inpBatt");
+  const kL = Math.min(1, Math.max(0.1, num("kLoad")||0.85));
+  const kE = Math.min(1, Math.max(0.1, num("kEmpty")||0.95));
+  const loadTime = num("inpLoadTime");
+
+  const capSel = parseFloat(document.getElementById("capSelect").value) || 0;
+  const capKg = capSel > 0 ? capSel : 100;
+  const r = Math.min(1.2, capKg > 0 ? load/capKg : 0.8);
+  const kLx = kL * (1 - BETA*r);
+
+  const out = { tripSec:0, perBatt:0, totalTrip:0, battCount:0, durationMin:0, perHour:0 };
+
+  const tGo = (H>0 ? H*W_V/(V_V_MAX*kLx) : 0) + (D>0 ? D/(V_H_MAX*kLx) : 0);
+  const tBack = (H>0 ? H*W_V/(V_V_MAX*kE) : 0) + (D>0 ? D/(V_H_MAX*kE) : 0);
+  out.tripSec = tGo + tBack + loadTime;
+
+  out.totalTrip = (total>0 && load>0) ? Math.ceil(total/load) : 0;
+  out.perBatt = (battMin>0 && out.tripSec>0) ? Math.floor(battMin*60/out.tripSec) : 0;
+
+  if(out.totalTrip>0 && out.perBatt>0){
+    out.battCount = Math.ceil(out.totalTrip/out.perBatt);
+    out.durationMin = out.battCount * BATT_PERIOD_MIN;
+  }
+  out.perHour = BATT_PER_HOUR * out.perBatt;
+
+  document.getElementById("outTrip").textContent = (H===0&&D===0) ? "请填高度/距离" : fmtSec(out.tripSec);
+  document.getElementById("outPerBatt").textContent = battMin>0 ? out.perBatt + " 趟" : "填续航后计算";
+  document.getElementById("outTotalTrip").textContent = out.totalTrip>0 ? out.totalTrip + " 趟" : "—";
+  document.getElementById("outBatt").textContent = out.battCount>0 ? out.battCount + " 块" : (out.totalTrip>0 ? "单块电池不足1趟" : "—");
+  document.getElementById("outDuration").textContent = out.durationMin>0 ? fmtSec(out.durationMin*60) : "—";
+  document.getElementById("outPerHour").textContent = out.perHour>0 ? out.perHour + " 趟" : "—";
+
+  return out;
+}
+
+function calc(){
+  let total = 0;
+  const rows = [];
+  inputs.forEach(inp=>{
+    const m = MATERIALS.find(x=>x.id===inp.dataset.id);
+    const qty = parseFloat(inp.value);
+    const q = isNaN(qty) || qty < 0 ? 0 : qty;
+    const priceEl = document.querySelector(`input[data-price="${m.id}"]`);
+    const priceRaw = parseFloat(priceEl ? priceEl.value : m.price);
+    const price = isNaN(priceRaw) || priceRaw < 0 ? m.price : priceRaw;
+    const kg = q * price;
+    total += kg;
+    if(q > 0) rows.push({m, q, kg, price});
+    const wrap = inp.closest(".m-item");
+    wrap.querySelector("[data-kg]").textContent = fmt(kg) + " kg";
+    wrap.querySelector("[data-ton]").textContent = fmtTon(kg) + " 吨";
+  });
+
+  document.getElementById("totalKg").textContent = fmt(total);
+  document.getElementById("totalTon").textContent = fmtTon(total);
+
+  const job = calcJob(total);
+
+  const cap = parseFloat(document.getElementById("capSelect").value);
+  const info = document.getElementById("capInfo");
+  if(!cap || total <= 0){
+    info.textContent = total <= 0 ? "请先输入材料数量。" : "请选择额定载重后自动判断。";
+    return { total, rows, job };
+  }
+  if(total <= cap){
+    info.innerHTML = `本次总重 <span class="ok">${fmt(total)} kg</span>，未超过额定载重 ${cap} kg，理论 1 架次可完成（请留安全余量）。`;
+  }else{
+    const trips = Math.ceil(total / cap);
+    info.innerHTML = `本次总重 <span class="warn">${fmt(total)} kg</span>，超过额定载重 ${cap} kg，需分 <span class="warn">${trips} 架次</span> 吊运，单架次不得超载。`;
+  }
+  return { total, rows, job };
+}
+
+inputs.forEach(inp=>inp.addEventListener("input", calc));
+priceInputs.forEach(inp=>inp.addEventListener("input", calc));
+document.getElementById("capSelect").addEventListener("change", calc);
+["inpH","inpD","inpLoad","inpBatt","kLoad","kEmpty","inpLoadTime"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", calc);
+});
+
+document.getElementById("clearBtn").addEventListener("click", ()=>{
+  inputs.forEach(i=>i.value="");
+  calc();
+  showToast("已清空");
+});
+
+document.getElementById("copyBtn").addEventListener("click", ()=>{
+  const res = calc() || { total:0, rows:[], job:null };
+  const { total, rows, job } = res;
+  if(total <= 0){ showToast("暂无数据可复制"); return; }
+  let lines = rows.map(r=>`${r.m.name} ${r.q}${r.m.unit}（${r.price} kg/${r.m.unit}）：${fmt(r.kg)} kg（${fmtTon(r.kg)} 吨）`);
+  const cap = parseFloat(document.getElementById("capSelect").value);
+  let capLine = "";
+  if(cap > 0){
+    const trips = total <= cap ? 1 : Math.ceil(total/cap);
+    capLine = `\n额定载重：${cap} kg，需 ${trips} 架次`;
+  }
+  let jobLine = "";
+  if(job && job.totalTrip>0){
+    jobLine = `\n单趟时间：${fmtSec(job.tripSec)}` +
+      `\n单块电池：${job.perBatt} 趟` +
+      `\n总趟数：${job.totalTrip} 趟` +
+      `\n需电池：${job.battCount>0 ? job.battCount+" 块" : "单块不足1趟"}` +
+      `\n预计时长：${job.durationMin>0 ? fmtSec(job.durationMin*60) : "—"}` +
+      `\n每小时：${job.perHour} 趟`;
+  }
+  const text = `【黄大锤无人机吊运 15107077996】\n` + lines.join("\n") +
+    `\n合计：${fmt(total)} kg（${fmtTon(total)} 吨）` + capLine + jobLine;
+
+  const done = ()=>showToast("结果已复制");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text, done));
+  }else{
+    fallbackCopy(text, done);
+  }
+});
+
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea");
+  ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); done(); }catch(e){ showToast("复制失败，请手动记录"); }
+  document.body.removeChild(ta);
+}
+
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove("show"), 1600);
+}
+
+calc();
+</script>
+</body>
+</html>
