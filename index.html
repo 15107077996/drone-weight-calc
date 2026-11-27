@@ -117,7 +117,99 @@
 </header>
 
 <div class="wrap">
-  <div id="list"></div>
+  <div id="list">
+    <div class="m-item">
+      <div class="m-top">
+        <div class="m-name">红砖</div>
+        <div class="m-price-wrap">
+          <input type="number" class="price" data-price="hongzhuan" value="2.25" inputmode="decimal" min="0" step="any" title="单件重量（kg），可按实际修改">
+          <span class="m-price-unit">kg/块</span>
+        </div>
+      </div>
+      <div class="m-row">
+        <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（块）" data-id="hongzhuan">
+        <div class="m-sub"><div class="kg" data-kg>0 kg</div><div class="ton" data-ton>0.000 吨</div></div>
+      </div>
+    </div>
+    <div class="m-item">
+      <div class="m-top">
+        <div class="m-name">青砖</div>
+        <div class="m-price-wrap">
+          <input type="number" class="price" data-price="qingzhuan" value="2.6" inputmode="decimal" min="0" step="any" title="单件重量（kg），可按实际修改">
+          <span class="m-price-unit">kg/块</span>
+        </div>
+      </div>
+      <div class="m-row">
+        <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（块）" data-id="qingzhuan">
+        <div class="m-sub"><div class="kg" data-kg>0 kg</div><div class="ton" data-ton>0.000 吨</div></div>
+      </div>
+    </div>
+    <div class="m-item">
+      <div class="m-top">
+        <div class="m-name">水泥</div>
+        <div class="m-price-wrap">
+          <input type="number" class="price" data-price="shuini" value="50" inputmode="decimal" min="0" step="any" title="单件重量（kg），可按实际修改">
+          <span class="m-price-unit">kg/包</span>
+        </div>
+      </div>
+      <div class="m-row">
+        <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（包）" data-id="shuini">
+        <div class="m-sub"><div class="kg" data-kg>0 kg</div><div class="ton" data-ton>0.000 吨</div></div>
+      </div>
+    </div>
+    <div class="m-item">
+      <div class="m-top">
+        <div class="m-name">沙</div>
+        <div class="m-price-wrap">
+          <input type="number" class="price" data-price="sha" value="1600" inputmode="decimal" min="0" step="any" title="单件重量（kg），可按实际修改">
+          <span class="m-price-unit">kg/方</span>
+        </div>
+      </div>
+      <div class="m-row">
+        <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（方）" data-id="sha">
+        <div class="m-sub"><div class="kg" data-kg>0 kg</div><div class="ton" data-ton>0.000 吨</div></div>
+      </div>
+    </div>
+    <div class="m-item">
+      <div class="m-top">
+        <div class="m-name">砂浆</div>
+        <div class="m-price-wrap">
+          <input type="number" class="price" data-price="shajiang" value="2000" inputmode="decimal" min="0" step="any" title="单件重量（kg），可按实际修改">
+          <span class="m-price-unit">kg/方</span>
+        </div>
+      </div>
+      <div class="m-row">
+        <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（方）" data-id="shajiang">
+        <div class="m-sub"><div class="kg" data-kg>0 kg</div><div class="ton" data-ton>0.000 吨</div></div>
+      </div>
+    </div>
+    <div class="m-item">
+      <div class="m-top">
+        <div class="m-name">石灰膏</div>
+        <div class="m-price-wrap">
+          <input type="number" class="price" data-price="shihuigao" value="20" inputmode="decimal" min="0" step="any" title="单件重量（kg），可按实际修改">
+          <span class="m-price-unit">kg/包</span>
+        </div>
+      </div>
+      <div class="m-row">
+        <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（包）" data-id="shihuigao">
+        <div class="m-sub"><div class="kg" data-kg>0 kg</div><div class="ton" data-ton>0.000 吨</div></div>
+      </div>
+    </div>
+    <div class="m-item">
+      <div class="m-top">
+        <div class="m-name">水</div>
+        <div class="m-price-wrap">
+          <input type="number" class="price" data-price="shui" value="220" inputmode="decimal" min="0" step="any" title="单件重量（kg），可按实际修改">
+          <span class="m-price-unit">kg/桶</span>
+        </div>
+      </div>
+      <div class="m-row">
+        <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（桶）" data-id="shui">
+        <div class="m-sub"><div class="kg" data-kg>0 kg</div><div class="ton" data-ton>0.000 吨</div></div>
+      </div>
+    </div>
+  </div>
 
   <div class="panel">
     <div class="label">合计重量</div>
@@ -211,29 +303,7 @@ const MATERIALS = [
   { id:"shui",       name:"水",     unit:"桶", price:220   },
 ];
 
-const listEl = document.getElementById("list");
-
-MATERIALS.forEach(m=>{
-  const item = document.createElement("div");
-  item.className = "m-item";
-  item.innerHTML = `
-    <div class="m-top">
-      <div class="m-name">${m.name}</div>
-      <div class="m-price-wrap">
-        <input type="number" class="price" data-price="${m.id}" value="${m.price}" inputmode="decimal" min="0" step="any" title="单件重量（kg），可按实际修改">
-        <span class="m-price-unit">kg/${m.unit}</span>
-      </div>
-    </div>
-    <div class="m-row">
-      <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（${m.unit}）" data-id="${m.id}">
-      <div class="m-sub">
-        <div class="kg" data-kg>0 kg</div>
-        <div class="ton" data-ton>0.000 吨</div>
-      </div>
-    </div>`;
-  listEl.appendChild(item);
-});
-
+// 材料行已静态写死在 #list 中，不依赖 JS 建 DOM，文件管理器预览也能显示
 const inputs = Array.from(document.querySelectorAll("input[data-id]"));
 const priceInputs = Array.from(document.querySelectorAll("input[data-price]"));
 
