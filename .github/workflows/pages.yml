@@ -1,5 +1,6 @@
 name: Deploy static site to Pages
 
+# 纯静态 HTML 站点，无需构建，直接发布到 GitHub Pages
 on:
   push:
     branches: [main]
