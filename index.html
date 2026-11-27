@@ -488,12 +488,12 @@ function calcJob(total){
   out.perHour = BATT_PER_HOUR * out.perBatt;
 
   document.getElementById("outTrip").textContent = (H===0&&D===0) ? "请填高度/距离" : fmtSec(out.tripSec);
-  document.getElementById("outPerBatt").textContent = battMin>0 ? out.perBatt + " 趟" : "填续航后计算";
+  document.getElementById("outPerBatt").textContent = total>0 ? (battMin>0 ? out.perBatt + " 趟" : "填续航后计算") : "—";
   document.getElementById("outTotalTrip").textContent = out.totalTrip>0 ? out.totalTrip + " 趟" : "—";
   document.getElementById("outBatt").textContent = out.battCount>0 ? out.battCount + " 块" : (out.totalTrip>0 ? "单块电池不足1趟" : "—");
   document.getElementById("outDuration").textContent = out.durationMin>0 ? fmtSec(out.durationMin*60) : "—";
   document.getElementById("outDurationHour").textContent = out.durationMin>0 ? fmtHour(out.durationMin) : "—";
-  document.getElementById("outPerHour").textContent = out.perHour>0 ? out.perHour + " 趟" : "—";
+  document.getElementById("outPerHour").textContent = total>0 && out.perHour>0 ? out.perHour + " 趟" : "—";
 
   pop(document.getElementById("outTotalTrip"));
   pop(document.getElementById("outBatt"));
