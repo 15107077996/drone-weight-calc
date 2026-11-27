@@ -103,6 +103,49 @@
     font-size:14px; opacity:0; pointer-events:none; transition:opacity .25s; z-index:99;
   }
   .toast.show{ opacity:1; }
+
+  /* ===== 动效 ===== */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes adGlow { 0%,100%{ box-shadow:0 4px 14px rgba(200,30,14,.18);} 50%{ box-shadow:0 6px 22px rgba(200,30,14,.34);} }
+  @keyframes numPop { 0%{ transform:scale(1);} 40%{ transform:scale(1.06);} 100%{ transform:scale(1);} }
+
+  header{ animation:fadeUp .4s ease both; }
+  .wrap > .m-item, .wrap > .panel{ animation:fadeUp .45s ease both; }
+  .wrap > .m-item:nth-of-type(1){ animation-delay:.05s; }
+  .wrap > .m-item:nth-of-type(2){ animation-delay:.10s; }
+  .wrap > .m-item:nth-of-type(3){ animation-delay:.15s; }
+  .wrap > .m-item:nth-of-type(4){ animation-delay:.20s; }
+  .wrap > .m-item:nth-of-type(5){ animation-delay:.25s; }
+  .wrap > .m-item:nth-of-type(6){ animation-delay:.30s; }
+  .wrap > .m-item:nth-of-type(7){ animation-delay:.35s; }
+  .wrap > .panel:nth-of-type(1){ animation-delay:.12s; }
+  .wrap > .panel:nth-of-type(2){ animation-delay:.20s; }
+  .wrap > .panel:nth-of-type(3){ animation-delay:.28s; }
+  .wrap > .panel:nth-of-type(4){ animation-delay:.36s; }
+
+  input, select, button{ transition:border-color .15s, box-shadow .15s, transform .12s, background .15s; }
+  .field input:focus, .m-row input:focus, .m-price-wrap input.price:focus{ box-shadow:0 0 0 3px rgba(31,94,255,.12); }
+  .btn-copy:active{ transform:scale(.97); }
+  .btn-clear:active{ transform:scale(.97); }
+  .job-row .v.pop{ animation:numPop .25s ease; }
+
+  /* ===== 底部广告横幅（参考红底黄字） ===== */
+  .ad{
+    margin-top:18px; border-radius:16px; overflow:hidden;
+    background:linear-gradient(135deg,#e8331f,#c81e0e);
+    color:#ffe259; padding:16px 15px; animation:adGlow 3.2s ease-in-out infinite;
+  }
+  .ad-title{ font-size:21px; font-weight:900; letter-spacing:2px; color:#ffea00; text-shadow:0 1px 2px rgba(0,0,0,.28); }
+  .ad-desc{ margin-top:10px; font-size:12.5px; line-height:1.75; color:#fff; }
+  .ad-hotline{ margin-top:12px; font-size:14.5px; font-weight:800; line-height:1.7; color:#ffe259; }
+  .ad-hotline a{ color:#ffea00; text-decoration:none; white-space:nowrap; }
+  .ad-tag{ display:inline-block; margin-top:10px; font-size:11.5px; color:#ffe9a8; }
+  .sign{ text-align:center; font-size:11.5px; color:var(--sub); margin-top:14px; line-height:1.7; }
+  .sign .author{ font-weight:700; color:var(--txt); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -275,6 +318,7 @@
       <div class="job-row"><span class="k">本批材料需飞趟数</span><span class="v" id="outTotalTrip">—</span></div>
       <div class="job-row"><span class="k">需电池块数（含换电周转）</span><span class="v" id="outBatt">—</span></div>
       <div class="job-row"><span class="k">预计总作业时长</span><span class="v" id="outDuration">—</span></div>
+      <div class="job-row"><span class="k">折合小时</span><span class="v" id="outDurationHour">—</span></div>
       <div class="job-row"><span class="k">每小时可飞趟数</span><span class="v" id="outPerHour">—</span></div>
     </div>
     <div class="job-note">高度、距离按单程填写；垂直上限 3.5 m/s、水平上限 13.8 m/s，按速度系数折减不满速，载重越高满载段越慢。实测一块电池约 8:56~10:18（默认 9.5 分钟）；近距重载、反复拔高、大风低温会更费电。一块电池含换电周期约 10 分钟，一小时按 6 块估算。本结果为工程预估，报价请预留安全余量，不要按满打满算承诺客户。</div>
@@ -287,7 +331,16 @@
     </div>
   </div>
 
-  <footer>默认单价（可在各行直接修改）：红砖 2.25kg/块 · 青砖 2.6kg/块 · 水泥 50kg/包<br>沙 1600kg/方 · 砂浆 2000kg/方 · 石灰膏 20kg/包 · 水 220kg/桶<br>实际吊运请留足安全余量，严禁超载飞行</footer>
+  <div class="ad">
+    <div class="ad-title">黄大锤无人机吊运</div>
+    <div class="ad-desc">承接吊运竹子、木头、树苗、肥料、脐橙、油茶、各种农产品、水泥、沙石、砖头、混凝土、铁件、家具、建材、光伏板等各种物资山区运输；景区物资、应急物资、免费公益救援。单次可吊 200 斤，省时省力、安全高效。</div>
+    <div class="ad-hotline">24 小时热线，随叫随到：<a href="tel:13970761462">13970761462 刘</a> · <a href="tel:15107077996">15107077996 黄</a></div>
+  </div>
+
+  <footer class="sign">
+    <div><span class="author">作者：黄大锤无人机吊运</span> · 无人机吊运服务</div>
+    <div>默认单价（可在各行直接修改）：红砖 2.25 · 青砖 2.6 · 水泥 50 · 沙 1600 · 砂浆 2000 · 石灰膏 20 · 水 220（kg/单位）<br>实际吊运请留足安全余量，严禁超载飞行</div>
+  </footer>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -313,6 +366,12 @@ function fmtSec(s){
   if(!isFinite(s) || s < 0) return "—";
   const m = Math.floor(s/60), sec = Math.round(s%60);
   return `${m}分${sec}秒`;
+}
+function fmtHour(min){
+  if(!isFinite(min) || min <= 0) return "—";
+  const h = Math.floor(min/60), m = Math.round(min%60);
+  const dec = (min/60).toFixed(2);
+  return h > 0 ? `${h} 小时 ${m} 分（${dec} 小时）` : `${dec} 小时`;
 }
 
 const V_V_MAX = 3.5;
@@ -356,6 +415,7 @@ function calcJob(total){
   document.getElementById("outTotalTrip").textContent = out.totalTrip>0 ? out.totalTrip + " 趟" : "—";
   document.getElementById("outBatt").textContent = out.battCount>0 ? out.battCount + " 块" : (out.totalTrip>0 ? "单块电池不足1趟" : "—");
   document.getElementById("outDuration").textContent = out.durationMin>0 ? fmtSec(out.durationMin*60) : "—";
+  document.getElementById("outDurationHour").textContent = out.durationMin>0 ? fmtHour(out.durationMin) : "—";
   document.getElementById("outPerHour").textContent = out.perHour>0 ? out.perHour + " 趟" : "—";
 
   return out;
@@ -387,7 +447,7 @@ function calc(){
   const cap = parseFloat(document.getElementById("capSelect").value);
   const info = document.getElementById("capInfo");
   if(!cap || total <= 0){
-    info.textContent = total <= 0 ? "请先输入材料数量。" : "请选择额定载重后自动判断。";
+    info.textContent = total <= 0 ? "请先输入材料数量。" : "请选择额定载重后自动判断.";
     return { total, rows, job };
   }
   if(total <= cap){
@@ -430,6 +490,7 @@ document.getElementById("copyBtn").addEventListener("click", ()=>{
       `\n总趟数：${job.totalTrip} 趟` +
       `\n需电池：${job.battCount>0 ? job.battCount+" 块" : "单块不足1趟"}` +
       `\n预计时长：${job.durationMin>0 ? fmtSec(job.durationMin*60) : "—"}` +
+      `\n折合小时：${job.durationMin>0 ? fmtHour(job.durationMin) : "—"}` +
       `\n每小时：${job.perHour} 趟`;
   }
   const text = `【黄大锤无人机吊运 15107077996】\n` + lines.join("\n") +
