@@ -74,6 +74,13 @@
   .cap-info .ok{ color:var(--ok); font-weight:700; }
   .cap-info .warn{ color:var(--warn); font-weight:700; }
 
+  .price-calc{ margin-top:14px; padding-top:14px; border-top:1px dashed var(--line); }
+  .price-calc .price-row{ display:flex; gap:12px; align-items:flex-end; }
+  .price-calc .price-row .field{ flex:1; }
+  .price-result{ margin-top:10px; font-size:13.5px; color:var(--sub); }
+  .price-result .amt{ font-size:23px; font-weight:800; color:var(--blue); }
+  .price-result .unit{ font-size:13px; color:var(--sub); margin-left:3px; }
+
   .job{ margin-top:6px; }
   .grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .field label{ display:block; font-size:12.5px; color:var(--sub); margin-bottom:6px; }
@@ -104,7 +111,6 @@
   }
   .toast.show{ opacity:1; }
 
-  /* ===== 动效 ===== */
   @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
   @keyframes adGlow { 0%,100%{ box-shadow:0 4px 14px rgba(200,30,14,.18);} 50%{ box-shadow:0 6px 22px rgba(200,30,14,.34);} }
   @keyframes numPop { 0%{ transform:scale(1);} 40%{ transform:scale(1.06);} 100%{ transform:scale(1);} }
@@ -127,9 +133,7 @@
   .field input:focus, .m-row input:focus, .m-price-wrap input.price:focus{ box-shadow:0 0 0 3px rgba(31,94,255,.12); }
   .btn-copy:active{ transform:scale(.97); }
   .btn-clear:active{ transform:scale(.97); }
-  .job-row .v.pop{ animation:numPop .25s ease; }
 
-  /* ===== 底部广告横幅（参考红底黄字） ===== */
   .ad{
     margin-top:18px; border-radius:16px; overflow:hidden;
     background:linear-gradient(135deg,#e8331f,#c81e0e);
@@ -139,7 +143,6 @@
   .ad-desc{ margin-top:10px; font-size:12.5px; line-height:1.75; color:#fff; }
   .ad-hotline{ margin-top:12px; font-size:14.5px; font-weight:800; line-height:1.7; color:#ffe259; }
   .ad-hotline a{ color:#ffea00; text-decoration:none; white-space:nowrap; }
-  .ad-tag{ display:inline-block; margin-top:10px; font-size:11.5px; color:#ffe9a8; }
   .sign{ text-align:center; font-size:11.5px; color:var(--sub); margin-top:14px; line-height:1.7; }
   .sign .author{ font-weight:700; color:var(--txt); }
 
@@ -261,6 +264,16 @@
       <div class="total-ton"><span class="num" id="totalTon">0.000</span><span class="unit">吨</span></div>
     </div>
 
+    <div class="price-calc">
+      <div class="price-row">
+        <div class="field">
+          <label>单价（元/吨，可按实际填写）</label>
+          <input type="number" id="inpPrice" inputmode="decimal" min="0" step="any" placeholder="如 200">
+        </div>
+      </div>
+      <div class="price-result">预估金额：<span class="amt" id="outAmount">—</span><span class="unit">元</span></div>
+    </div>
+
     <div class="cap">
       <div class="label" style="margin-bottom:8px">本机额定载重（用于估算架次 / 超载提醒）</div>
       <select id="capSelect">
@@ -356,7 +369,6 @@ const MATERIALS = [
   { id:"shui",       name:"水",     unit:"桶", price:220   },
 ];
 
-// 材料行已静态写死在 #list 中，不依赖 JS 建 DOM，文件管理器预览也能显示
 const inputs = Array.from(document.querySelectorAll("input[data-id]"));
 const priceInputs = Array.from(document.querySelectorAll("input[data-price]"));
 
@@ -442,13 +454,18 @@ function calc(){
   document.getElementById("totalKg").textContent = fmt(total);
   document.getElementById("totalTon").textContent = fmtTon(total);
 
+  const pricePerTon = num("inpPrice");
+  const tonTotal = total / 1000;
+  const amount = pricePerTon > 0 ? tonTotal * pricePerTon : 0;
+  document.getElementById("outAmount").textContent = (pricePerTon > 0 && total > 0) ? fmt(amount) : "—";
+
   const job = calcJob(total);
 
   const cap = parseFloat(document.getElementById("capSelect").value);
   const info = document.getElementById("capInfo");
   if(!cap || total <= 0){
-    info.textContent = total <= 0 ? "请先输入材料数量。" : "请选择额定载重后自动判断.";
-    return { total, rows, job };
+    info.textContent = total <= 0 ? "请先输入材料数量。" : "请选择额定载重后自动判断。";
+    return { total, rows, job, pricePerTon, amount };
   }
   if(total <= cap){
     info.innerHTML = `本次总重 <span class="ok">${fmt(total)} kg</span>，未超过额定载重 ${cap} kg，理论 1 架次可完成（请留安全余量）。`;
@@ -456,13 +473,13 @@ function calc(){
     const trips = Math.ceil(total / cap);
     info.innerHTML = `本次总重 <span class="warn">${fmt(total)} kg</span>，超过额定载重 ${cap} kg，需分 <span class="warn">${trips} 架次</span> 吊运，单架次不得超载。`;
   }
-  return { total, rows, job };
+  return { total, rows, job, pricePerTon, amount };
 }
 
 inputs.forEach(inp=>inp.addEventListener("input", calc));
 priceInputs.forEach(inp=>inp.addEventListener("input", calc));
 document.getElementById("capSelect").addEventListener("change", calc);
-["inpH","inpD","inpLoad","inpBatt","kLoad","kEmpty","inpLoadTime"].forEach(id=>{
+["inpH","inpD","inpLoad","inpBatt","kLoad","kEmpty","inpLoadTime","inpPrice"].forEach(id=>{
   document.getElementById(id).addEventListener("input", calc);
 });
 
@@ -473,8 +490,8 @@ document.getElementById("clearBtn").addEventListener("click", ()=>{
 });
 
 document.getElementById("copyBtn").addEventListener("click", ()=>{
-  const res = calc() || { total:0, rows:[], job:null };
-  const { total, rows, job } = res;
+  const res = calc() || { total:0, rows:[], job:null, pricePerTon:0, amount:0 };
+  const { total, rows, job, pricePerTon, amount } = res;
   if(total <= 0){ showToast("暂无数据可复制"); return; }
   let lines = rows.map(r=>`${r.m.name} ${r.q}${r.m.unit}（${r.price} kg/${r.m.unit}）：${fmt(r.kg)} kg（${fmtTon(r.kg)} 吨）`);
   const cap = parseFloat(document.getElementById("capSelect").value);
@@ -493,8 +510,12 @@ document.getElementById("copyBtn").addEventListener("click", ()=>{
       `\n折合小时：${job.durationMin>0 ? fmtHour(job.durationMin) : "—"}` +
       `\n每小时：${job.perHour} 趟`;
   }
+  let amountLine = "";
+  if(pricePerTon > 0 && total > 0){
+    amountLine = `\n单价：${fmt(pricePerTon)} 元/吨，预估金额：¥${fmt(amount)} 元`;
+  }
   const text = `【黄大锤无人机吊运 15107077996】\n` + lines.join("\n") +
-    `\n合计：${fmt(total)} kg（${fmtTon(total)} 吨）` + capLine + jobLine;
+    `\n合计：${fmt(total)} kg（${fmtTon(total)} 吨）` + capLine + amountLine + jobLine;
 
   const done = ()=>showToast("结果已复制");
   if(navigator.clipboard && navigator.clipboard.writeText){
