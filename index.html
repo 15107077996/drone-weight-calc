@@ -35,6 +35,8 @@
   }
   .m-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px; }
   .m-name{ font-size:15.5px; font-weight:600; }
+  .m-name-input{ flex:1; min-width:0; height:32px; border:1.5px dashed var(--line); border-radius:9px; padding:0 8px; font-size:14px; font-weight:600; color:var(--txt); background:#f8fafd; outline:none; }
+  .m-name-input:focus{ border-color:var(--blue); background:#fff; }
   .m-price-wrap{ display:flex; align-items:center; gap:5px; }
   .m-price-wrap input.price{
     width:74px; height:32px; border:1.5px solid var(--line); border-radius:9px;
@@ -265,6 +267,32 @@
         <div class="m-sub"><div class="kg" data-kg>0 kg</div><div class="ton" data-ton>0.000 吨</div></div>
       </div>
     </div>
+    <div class="m-item">
+      <div class="m-top">
+        <div class="m-name">大理石</div>
+        <div class="m-price-wrap">
+          <input type="number" class="price" data-price="dalishi" inputmode="decimal" min="0" step="any" placeholder="单件重量" title="大理石单件重量（kg），大小厚度不固定，按实际填写">
+          <span class="m-price-unit">kg/方</span>
+        </div>
+      </div>
+      <div class="m-row">
+        <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（方/块）" data-id="dalishi">
+        <div class="m-sub"><div class="kg" data-kg>0 kg</div><div class="ton" data-ton>0.000 吨</div></div>
+      </div>
+    </div>
+    <div class="m-item">
+      <div class="m-top">
+        <input type="text" class="m-name-input" data-other-name="other" placeholder="其他物品名称" maxlength="12">
+        <div class="m-price-wrap">
+          <input type="number" class="price" data-price="other" inputmode="decimal" min="0" step="any" placeholder="单件重量" title="单件重量（kg），按实际填写">
+          <span class="m-price-unit">kg/件</span>
+        </div>
+      </div>
+      <div class="m-row">
+        <input type="number" inputmode="decimal" min="0" step="any" placeholder="输入数量（件/个）" data-id="other">
+        <div class="m-sub"><div class="kg" data-kg>0 kg</div><div class="ton" data-ton>0.000 吨</div></div>
+      </div>
+    </div>
   </div>
 
   <div class="panel">
@@ -373,7 +401,7 @@
 
   <footer class="sign">
     <div><span class="author">作者：黄大锤无人机吊运</span> · 无人机吊运服务</div>
-    <div>默认单价（可在各行直接修改）：红砖 2.25 · 青砖 2.6 · 水泥 50 · 沙 1600 · 砂浆 2000 · 石灰膏 20 · 水 220（kg/单位）<br>实际吊运请留足安全余量，严禁超载飞行</div>
+    <div>默认单价（可在各行直接修改）：红砖 2.25 · 青砖 2.6 · 水泥 50 · 沙 1600 · 砂浆 2000 · 石灰膏 20 · 水 220（kg/单位）；大理石、其他物品重量不固定，按实际单件重量填写<br>实际吊运请留足安全余量，严禁超载飞行</div>
   </footer>
 </div>
 
@@ -388,6 +416,8 @@ const MATERIALS = [
   { id:"shajiang",   name:"砂浆",   unit:"方", price:2000  },
   { id:"shihuigao",  name:"石灰膏", unit:"包", price:20    },
   { id:"shui",       name:"水",     unit:"桶", price:220   },
+  { id:"dalishi",    name:"大理石", unit:"方", price:0, free:true },
+  { id:"other",      name:"其他物品", unit:"件", price:0, free:true, customName:true },
 ];
 
 const SAVE_KEY = "drone-calc-v1";
@@ -396,6 +426,7 @@ const JOB_IDS = ["inpH","inpD","inpLoad","inpBatt","kLoad","kEmpty","inpLoadTime
 
 const inputs = Array.from(document.querySelectorAll("input[data-id]"));
 const priceInputs = Array.from(document.querySelectorAll("input[data-price]"));
+const otherNameInputs = Array.from(document.querySelectorAll("input[data-other-name]"));
 const capSelect = document.getElementById("capSelect");
 const inpPrice = document.getElementById("inpPrice");
 
@@ -424,9 +455,10 @@ function num(id){ const v = parseFloat(document.getElementById(id).value); retur
 
 function saveState(){
   try{
-    const state = { qty:{}, price:{}, job:{}, cap:capSelect.value, tonPrice:inpPrice.value };
+    const state = { qty:{}, price:{}, otherName:{}, job:{}, cap:capSelect.value, tonPrice:inpPrice.value };
     inputs.forEach(i=>state.qty[i.dataset.id]=i.value);
     priceInputs.forEach(i=>state.price[i.dataset.price]=i.value);
+    otherNameInputs.forEach(i=>state.otherName[i.dataset.otherName]=i.value);
     JOB_IDS.forEach(id=>state.job[id]=document.getElementById(id).value);
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));
   }catch(e){}
@@ -438,6 +470,7 @@ function loadState(){
   if(!state) return;
   if(state.qty) inputs.forEach(i=>{ if(state.qty[i.dataset.id]!=null) i.value=state.qty[i.dataset.id]; });
   if(state.price) priceInputs.forEach(i=>{ if(state.price[i.dataset.price]!=null) i.value=state.price[i.dataset.price]; });
+  if(state.otherName) otherNameInputs.forEach(i=>{ if(state.otherName[i.dataset.otherName]!=null) i.value=state.otherName[i.dataset.otherName]; });
   if(state.job) JOB_IDS.forEach(id=>{ const v=state.job[id]; if(v!=null) document.getElementById(id).value=v; });
   if(state.cap!=null) capSelect.value=state.cap;
   if(state.tonPrice!=null) inpPrice.value=state.tonPrice;
@@ -447,7 +480,8 @@ let suppressSave = false;
 
 function resetDefaults(){
   inputs.forEach(i=>i.value="");
-  priceInputs.forEach(i=>{ const m=MATERIALS.find(x=>x.id===i.dataset.price); if(m) i.value=m.price; });
+  otherNameInputs.forEach(i=>i.value="");
+  priceInputs.forEach(i=>{ const m=MATERIALS.find(x=>x.id===i.dataset.price); if(m) i.value = m.free ? "" : m.price; });
   document.getElementById("inpH").value="";
   document.getElementById("inpD").value="";
   Object.keys(DEFAULTS).forEach(id=>document.getElementById(id).value=DEFAULTS[id]);
@@ -510,11 +544,17 @@ function calc(){
     const qty = parseFloat(inp.value);
     const q = isNaN(qty) || qty < 0 ? 0 : qty;
     const priceEl = document.querySelector(`input[data-price="${m.id}"]`);
-    const priceRaw = parseFloat(priceEl ? priceEl.value : m.price);
-    const price = isNaN(priceRaw) || priceRaw < 0 ? m.price : priceRaw;
+    const priceRaw = parseFloat(priceEl ? priceEl.value : NaN);
+    const price = isNaN(priceRaw) || priceRaw < 0 ? (m.free ? 0 : m.price) : priceRaw;
+    let name = m.name;
+    if(m.customName){
+      const nameEl = document.querySelector(`input[data-other-name="${m.id}"]`);
+      const nv = nameEl ? nameEl.value.trim() : "";
+      if(nv) name = nv;
+    }
     const kg = q * price;
     total += kg;
-    if(q > 0) rows.push({m, q, kg, price});
+    if(q > 0 && kg > 0) rows.push({ m:{ ...m, name }, q, kg, price });
     const wrap = inp.closest(".m-item");
     wrap.querySelector("[data-kg]").textContent = fmt(kg) + " kg";
     wrap.querySelector("[data-ton]").textContent = fmtTon(kg) + " 吨";
@@ -549,6 +589,7 @@ function calc(){
 
 inputs.forEach(inp=>inp.addEventListener("input", calc));
 priceInputs.forEach(inp=>inp.addEventListener("input", calc));
+otherNameInputs.forEach(i=>i.addEventListener("input", calc));
 capSelect.addEventListener("change", calc);
 JOB_IDS.forEach(id=>{ document.getElementById(id).addEventListener("input", calc); });
 inpPrice.addEventListener("input", calc);
