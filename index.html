@@ -657,13 +657,18 @@ function showToast(msg){
 
 (function initEnter(){
   const targets = document.querySelectorAll(".wrap > .m-item, .wrap > .panel");
-  if(!("IntersectionObserver" in window)){ return; }
-  const io = new IntersectionObserver((entries)=>{
-    entries.forEach(en=>{
-      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
-    });
-  }, { threshold:.1 });
+  const showAll = ()=>targets.forEach(el=>el.classList.add("in"));
+  if(!("IntersectionObserver" in window)){ showAll(); return; }
+  let io;
+  try{
+    io = new IntersectionObserver((entries)=>{
+      entries.forEach(en=>{
+        if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    }, { threshold:.1 });
+  }catch(e){ showAll(); return; }
   targets.forEach(el=>{ el.classList.add("enter-pre"); io.observe(el); });
+  setTimeout(showAll, 1200);
 })();
 
 loadState();
