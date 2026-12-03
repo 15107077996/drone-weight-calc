@@ -184,6 +184,22 @@ background:#eef2f8; color:var(--txt); cursor:pointer;
 }
 .h-acts button[data-act="load"]{ background:var(--blue); color:#fff; }
 .h-acts button.del{ color:var(--warn); background:#fdeeea; }
+/* ===== 甲方汇总 / 备份 ===== */
+.sum-title{ font-size:12px; color:var(--sub); margin:2px 0 6px; }
+.sum-wrap{ border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-bottom:10px; }
+.sum-row{
+display:flex; justify-content:space-between; gap:8px; align-items:center;
+padding:9px 11px; font-size:12.5px; border-bottom:1px solid var(--line); background:#fff; cursor:pointer;
+}
+.sum-row:last-child{ border-bottom:none; }
+.sum-row .s-name{ font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.sum-row .s-val{ color:var(--sub); white-space:nowrap; }
+.sum-row .s-val b{ color:var(--blue); }
+.backup{ display:flex; gap:8px; margin-bottom:10px; }
+.backup button{
+flex:1; height:34px; border:1px solid var(--line); background:#f8fafd; border-radius:10px;
+font-size:12.5px; color:var(--txt); cursor:pointer;
+}
 @media (prefers-reduced-motion: reduce){
 *{ animation:none !important; transition:none !important; }
 .enter-pre{ opacity:1 !important; transform:none !important; }
@@ -198,7 +214,7 @@ background:#eef2f8; color:var(--txt); cursor:pointer;
 </div>
 <h1>无人机吊运 · 材料重量预估</h1>
 <p>输入数量自动核算重量与吨位，对照载重判断架次</p>
-<p style="margin-top:8px;font-size:11px;opacity:.75">版本 v1.4 · 含历史档案（位置 / 甲方）· 大理石、其他物品手填重量</p>
+<p style="margin-top:8px;font-size:11px;opacity:.75">版本 v1.5 · 历史档案（位置 / 甲方 / 单价 / 金额）· 甲方汇总 · 备份导入导出</p>
 </header>
 <div class="wrap">
 <div class="panel info-panel">
@@ -426,6 +442,13 @@ background:#eef2f8; color:var(--txt); cursor:pointer;
 <button class="hist-clear" id="histClear">清空档案</button>
 </div>
 </div>
+<div class="sum-title" id="sumTitle"></div>
+<div class="sum-wrap" id="sumBox" style="display:none"></div>
+<div class="backup">
+<button id="histExport">导出备份文件</button>
+<button id="histImportBtn">导入备份</button>
+<input type="file" id="histImportFile" accept=".json,application/json" style="display:none">
+</div>
 <input type="text" id="histSearch" placeholder="搜地名、甲方、材料、日期（如 桃源坑 / 10月）">
 <div id="histList"></div>
 </div>
@@ -447,7 +470,7 @@ background:#eef2f8; color:var(--txt); cursor:pointer;
 <footer class="sign">
 <div><span class="author">作者：黄大锤无人机吊运</span> · 无人机吊运服务</div>
 <div>默认单价（可在各行直接修改）：红砖 2.25 · 青砖 2.6 · 水泥 50 · 沙 1600 · 砂浆 2000 · 石灰膏 20 · 水 220（kg/单位）；大理石、其他物品重量不固定，按实际单件重量填写<br>实际吊运请留足安全余量，严禁超载飞行</div>
-<div style="margin-top:6px">历史档案存在本机浏览器里，换浏览器或清缓存会看不到；重要单子请点“复制”另存一份。</div>
+<div style="margin-top:6px">历史档案存在本机浏览器里，换浏览器或清缓存会看不到；每单做完点“导出备份文件”存一份，换手机或误清缓存后点“导入备份”就能全部恢复。</div>
 </footer>
 </div>
 <div class="toast" id="toast"></div>
@@ -703,11 +726,38 @@ if(r.job.noDist){ s += `\n总趟数：${r.job.totalTrip} 趟（未填高度/距�
 else{ s += `\n单趟时间：${fmtSec(r.job.tripSec)} · 单块电池 ${r.job.perBatt} 趟 · 总 ${r.job.totalTrip} 趟 · 电池 ${r.job.battCount} 块 · 约 ${fmtHour(r.job.durationMin)}`; }
 }
 if(r.amount > 0) s += `\n单价：${fmt(r.tonPrice)} 元/吨，预估金额：¥${fmt(r.amount)} 元`;
+else s += `\n单价：未填，金额：未填`;
 return s;
+}
+// 甲方汇总：笔数 / 总吨数 / 总金额
+function renderSum(){
+const all = getHist();
+const box = document.getElementById("sumBox");
+const title = document.getElementById("sumTitle");
+const map = {};
+all.forEach(r=>{
+const key = (r.client || "未填甲方").trim();
+if(!map[key]) map[key] = { n:0, kg:0, amt:0 };
+map[key].n++;
+map[key].kg += r.total || 0;
+map[key].amt += r.amount || 0;
+});
+const rows = Object.keys(map).sort((a,b)=>map[b].kg - map[a].kg);
+if(!rows.length){ box.style.display = "none"; title.textContent = ""; return; }
+title.textContent = "按甲方汇总（点一行只看这个甲方）";
+box.style.display = "";
+box.innerHTML = rows.map(k=>{
+const v = map[k];
+return `<div class="sum-row" data-client="${esc(k)}">
+<span class="s-name">${esc(k)}（${v.n} 单）</span>
+<span class="s-val"><b>${fmtTon(v.kg)}</b> 吨 · <b>¥${fmt(v.amt)}</b></span>
+</div>`;
+}).join("");
 }
 function renderHist(){
 const box = document.getElementById("histList");
 const all = getHist();
+renderSum();
 const q = (document.getElementById("histSearch").value || "").trim().toLowerCase();
 document.getElementById("histCount").textContent = all.length ? `${all.length} 条` : "";
 if(!all.length){
@@ -730,7 +780,8 @@ if(r.job && r.job.totalTrip){
 meta.push(`${r.job.totalTrip} 趟`);
 if(!r.job.noDist && r.job.durationMin) meta.push(fmtHour(r.job.durationMin));
 }
-meta.push(r.amount > 0 ? `¥${fmt(r.amount)}` : "未填单价");
+meta.push(`单价 ${r.tonPrice > 0 ? fmt(r.tonPrice) + " 元/吨" : "—"}`);
+meta.push(`金额 ${r.amount > 0 ? "¥" + fmt(r.amount) : "—"}`);
 return `<div class="h-item" data-id="${r.id}">
 <div class="h-top"><span>${stamp(r.t)}</span><span class="h-total">${fmt(r.total)} kg · ${fmtTon(r.total)} 吨</span></div>
 <div class="h-line h-loc">📍 ${r.loc ? esc(r.loc) : "未填位置"}${r.client ? " · 甲方：" + esc(r.client) : ""}</div>
@@ -773,6 +824,62 @@ showToast("已删除");
 });
 document.getElementById("saveBtn").addEventListener("click", saveRecord);
 document.getElementById("histSearch").addEventListener("input", renderHist);
+// 点甲方汇总行 → 只看这个甲方
+document.getElementById("sumBox").addEventListener("click", (e)=>{
+const row = e.target.closest(".sum-row");
+if(!row) return;
+const c = row.dataset.client || "";
+const search = document.getElementById("histSearch");
+if(search.value.trim() === c){ search.value = ""; }else{ search.value = c; }
+renderHist();
+});
+// 导出 / 导入备份（换手机、清缓存、换浏览器都能把档案搬回去）
+document.getElementById("histExport").addEventListener("click", ()=>{
+const all = getHist();
+if(!all.length){ showToast("还没有记录"); return; }
+const data = { app:"黄大锤无人机吊运 重量计算器", ver:"1.5", exported:new Date().toISOString(), count:all.length, records:all };
+const name = `吊运档案备份_${stamp(Date.now()).slice(0,10)}.json`;
+try{
+const blob = new Blob([JSON.stringify(data)], { type:"application/json" });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = name;
+document.body.appendChild(a); a.click();
+setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+showToast(`已导出 ${all.length} 条`);
+}catch(err){
+fallbackCopy(JSON.stringify(data), ()=>showToast("导出失败，已改为复制文本"));
+}
+});
+document.getElementById("histImportBtn").addEventListener("click", ()=>{
+document.getElementById("histImportFile").click();
+});
+document.getElementById("histImportFile").addEventListener("change", (e)=>{
+const f = e.target.files && e.target.files[0];
+if(!f) return;
+const rd = new FileReader();
+rd.onload = ()=>{
+let recs = null;
+try{
+const obj = JSON.parse(String(rd.result));
+recs = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.records) ? obj.records : null);
+}catch(err){}
+if(!recs){ showToast("文件格式不对，请选导出过的 json"); return; }
+const valid = recs.filter(r=>r && r.t && typeof r.total === "number");
+if(!valid.length){ showToast("里面没有可用记录"); return; }
+const old = getHist();
+const ids = {};
+old.forEach(r=>ids[r.id]=1);
+let add = 0;
+valid.forEach(r=>{ if(!ids[r.id]){ ids[r.id]=1; old.push(r); add++; } });
+old.sort((a,b)=>b.t - a.t);
+setHist(old);
+renderHist();
+showToast(add ? `已导入 ${add} 条（共 ${old.length} 条）` : "记录都已存在，没有新增");
+};
+rd.readAsText(f, "utf-8");
+e.target.value = "";
+});
 document.getElementById("histClear").addEventListener("click", ()=>{
 if(!getHist().length){ showToast("档案是空的"); return; }
 if(!confirm("清空全部历史档案？建议先“复制全部”留个底。")) return;
